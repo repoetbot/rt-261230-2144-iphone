@@ -1,0 +1,14 @@
+---
+layout: layout.njk
+permalink: /404.html
+eleventyExcludeFromCollections: true
+noindex: true
+noCanonical: true
+eleventyComputed:
+  title: "{{ 'notFound' | t }}"
+---
+{#- GitHub Pages answers every unknown address with this page. It has no
+    address of its own to name: no canonical, no og:url (SEO audit T15). -#}
+<h1>{{ 'notFoundHeading' | t }}</h1>
+<p>{{ 'notFoundText' | t }}</p>
+<p class="back"><a href="{{ '/' | url }}">{{ 'allPosts' | t }}</a></p>

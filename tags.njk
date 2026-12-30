@@ -1,0 +1,34 @@
+---
+layout: layout.njk
+pagination:
+  data: collections.tagList
+  size: 1
+  alias: tag
+permalink: "/tags/{{ tag.slug }}/"
+eleventyExcludeFromCollections: true
+noindex: false
+eleventyComputed:
+  title: "{% set in = [tag.slug] | sectionOf %}{{ in.label if in else ('tagged' | t({ name: tag.name })) }}"
+  canonicalPath: "{{ tagHomes[tag.slug] or (tag.posts[0].url if (tag.slug in menuPageTags) else '') }}"
+---
+{#- A tag's posts. A menu list's tag is headed as the menu names it; any
+    other says it is a tag. The page names one address for search (SEO
+    audit T4, T11, 2026-10-11): a menu list's own (`path`, /til/), where
+    the same list is; the page's (/about/) for a menu page's tag, the one
+    post it lists. It links to the list of every tag, which nothing else
+    links to. -#}
+{%- from "post-row.njk" import postRow %}
+{%- set in = [tag.slug] | sectionOf %}
+<h1>{{ in.label if in else ('tagged' | t({ name: tag.name })) }}</h1>
+<ul class="posts">
+  {%- for post in tag.posts %}{{ postRow(post, not in) }}{% endfor %}
+</ul>
+{%- set allPosts = not (collections.menu and collections.menu.length and collections.menu[0].url == '/') %}
+{%- set allTags = tagsIndex[0].url if (tagsIndex and tagsIndex.length) else '' %}
+{%- if allPosts or allTags %}
+<p class="back">
+  {%- if allPosts %}<a href="{{ '/' | url }}">{{ 'allPosts' | t }}</a>{% endif %}
+  {%- if allPosts and allTags %} · {% endif %}
+  {%- if allTags %}<a href="{{ allTags | url }}">{{ 'allTags' | t }}</a>{% endif -%}
+</p>
+{%- endif %}

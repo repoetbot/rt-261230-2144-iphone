@@ -1,0 +1,48 @@
+---
+layout: layout.njk
+homeList: true
+pagination:
+  data: collections.posts
+  size: 50
+  alias: pagePosts
+  generatePageOnEmptyData: true
+permalink: "{% if pagination.pageNumber == 0 %}/{% else %}/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  title: "{% if pagination.pageNumber > 0 %}{{ 'page' | t({ n: pagination.pageNumber + 1 }) }}{% endif %}"
+  description: "{% if pagination.pageNumber > 0 %}{{ 'olderPostsPage' | t({ n: pagination.pageNumber + 1 }) }}{% endif %}"
+---
+{#- Page 2 on is described as what it is ("Older posts, page 2"), not with
+    the blog's description, and carries no WebSite block: that belongs to
+    the home page alone (SEO audit T14). Words in the blog's language. -#}
+{%- from "post-row.njk" import postRow %}
+{%- if collections.posts | length == 0 %}
+<p class="empty">{{ 'noPosts' | t }}</p>
+{%- endif %}
+<ul class="posts">
+  {%- for post in pagePosts %}{{ postRow(post, true) }}{% endfor %}
+</ul>
+{%- if pagination.href.previous or pagination.href.next %}
+<nav class="pages" aria-label="{{ 'pages' | t }}">
+  {%- if pagination.href.previous %}
+  <a href="{{ pagination.href.previous | url }}" rel="prev">{{ 'newerPosts' | t }}</a>
+  {%- endif %}
+  <span>{{ 'pageOf' | t({ n: pagination.pageNumber + 1, of: pagination.pages.length }) }}</span>
+  {%- if pagination.href.next %}
+  <a class="older" href="{{ pagination.href.next | url }}" rel="next">{{ 'olderPosts' | t }}</a>
+  {%- endif %}
+</nav>
+{%- endif %}
+{%- if pagination.pageNumber == 0 %}
+{#- The site itself, for search: one WebSite, and its author as a Person
+    when blog.json names one (never the blog's name as a person), linking to
+    the About page or the home page, as posts do. -#}
+{%- set aboutUrl = collections.aboutPage[0].url if (collections.aboutPage and collections.aboutPage.length) else '/' %}
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: blog.title,
+  description: blog.description or undefined,
+  url: site.url + '/' if site.url else '/',
+  author: { '@type': 'Person', name: blog.author, url: (site.url + aboutUrl) if site.url else aboutUrl } if blog.author else undefined
+} | jsonld | safe }}</script>
+{%- endif %}

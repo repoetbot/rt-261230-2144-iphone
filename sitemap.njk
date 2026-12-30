@@ -1,0 +1,25 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="utf-8"?>
+{#- Every page worth a search result, with the date it last changed (SEO
+    audit T8, 2026-10-11): the home page at its newest post's date; each
+    menu list at its own address (/til/), at its newest post's; every post
+    but a `noindex` one, at its `updated:` when the writer set one, else its
+    date. Never a date from git: only what the posts say. Tag pages and
+    page 2 on are left out: they are lists of what is listed here. -#}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  {%- set homeDate = collections.posts | newestDate %}
+  <url><loc>{{ site.url }}/</loc>{% if homeDate %}<lastmod>{{ homeDate | isoDate }}</lastmod>{% endif %}</url>
+  {%- for list in collections.menuLists %}
+  {%- set listDate = list.posts | newestDate %}
+  <url><loc>{{ site.url }}{{ list.url }}</loc>{% if listDate %}<lastmod>{{ listDate | isoDate }}</lastmod>{% endif %}</url>
+  {%- endfor %}
+  {#- Every post, those kept off the home page by the menu included. #}
+  {%- for post in (collections.everyPost or collections.posts) %}
+  {%- if not post.data.noindex %}
+  <url><loc>{{ site.url }}{{ post.url }}</loc><lastmod>{{ ((post.data.updated | updatedDate) or post.date) | isoDate }}</lastmod></url>
+  {%- endif %}
+  {%- endfor %}
+</urlset>

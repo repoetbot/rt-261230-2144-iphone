@@ -1,0 +1,34 @@
+---
+pagination:
+  data: movedTags
+  size: 1
+  alias: moved
+permalink: "{{ moved.url }}"
+eleventyExcludeFromCollections: true
+---
+{#- An address a tag's page had until 2026-12-23 (_lib/tags.js), so old links
+    to it keep working: /tags/c/ leads to /tags/c-plus-plus/. Built only
+    where nothing else is now. Where several tags shared the address, it
+    links to each. -#}
+{%- set tag = moved.tags[0] if moved.tags.length == 1 else null %}
+{%- set to = (tagHomes[tag.slug] or ('/tags/' + tag.slug + '/')) if tag else '' -%}
+<!doctype html>
+<html lang="{{ blog.language or 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  {%- if tag %}
+  <meta http-equiv="refresh" content="0; url={{ to | url }}">
+  {%- if site.url %}
+  <link rel="canonical" href="{{ site.url }}{{ to }}">
+  {%- endif %}
+  {%- endif %}
+  <title>{% for t in moved.tags %}{{ t.name }}{{ ', ' if not loop.last }}{% endfor %}</title>
+</head>
+<body>
+  {%- for t in moved.tags %}
+  <p><a href="{{ (tagHomes[t.slug] or ('/tags/' + t.slug + '/')) | url }}">{{ t.name }}</a></p>
+  {%- endfor %}
+</body>
+</html>

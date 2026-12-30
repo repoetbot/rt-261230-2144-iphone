@@ -1,0 +1,24 @@
+---
+layout: layout.njk
+pagination:
+  data: tagsIndex
+  size: 1
+  alias: index
+permalink: "{{ index.url }}"
+eleventyExcludeFromCollections: true
+eleventyComputed:
+  title: "{{ 'tags' | t }}"
+---
+{#- Every tag, at /tags/, so an address trimmed back from a tag page lands
+    somewhere; every tag page links here. Built only while nothing else is
+    at /tags/ (eleventy.config.js). -#}
+<h1>{{ 'tags' | t }}</h1>
+{%- if collections.tagList.length %}
+<ul class="tags">
+  {%- for entry in collections.tagList %}
+  <li><a href="{{ ('/tags/' + entry.slug + '/') | url }}">{{ entry.name }}</a><span class="meta">{{ entry.posts.length }}</span></li>
+  {%- endfor %}
+</ul>
+{%- else %}
+<p class="empty">{{ 'noTags' | t }}</p>
+{%- endif %}
